@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Semanal Interativo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para ícones modernos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between py-8 px-4 selection:bg-green-500 selection:text-slate-900">
+
+    <div class="max-w-4xl mx-auto w-full">
+        <!-- Cabeçalho Principal -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-500 mb-2">
+                Sugestão de Cardápio Semanal
+            </h1>
+            <p class="text-slate-400 text-sm max-w-md mx-auto">Sua rotina alimentar inteligente e balanceada na palma da mão.</p>
+        </header>
+
+        <!-- Container do Carrossel Interativo -->
+        <main class="relative bg-slate-800 rounded-3xl shadow-2xl border border-slate-700/50 p-6 md:p-8 mb-8 backdrop-blur-sm">
+            
+            <!-- Controles de Navegação (Setas Laterais Absolutas) -->
+            <button onclick="mudarDia(-1)" class="absolute left-2 md:-left-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-slate-700 hover:bg-green-500 text-slate-200 hover:text-slate-900 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 border border-slate-600/50 hover:scale-110 z-10" aria-label="Dia anterior">
+                <i class="fa-solid fa-chevron-left text-lg"></i>
+            </button>
+            
+            <button onclick="mudarDia(1)" class="absolute right-2 md:-right-6 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 bg-slate-700 hover:bg-green-500 text-slate-200 hover:text-slate-900 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 border border-slate-600/50 hover:scale-110 z-10" aria-label="Próximo dia">
+                <i class="fa-solid fa-chevron-right text-lg"></i>
+            </button>
+
+            <!-- Área dos Cards Dinâmicos -->
+            <div id="card-container" class="fade-in">
+                <!-- O JavaScript vai renderizar o card ativo aqui dentro -->
+            </div>
+
+            <!-- Indicadores de Pontos Inferiores (Dots) -->
+            <div class="flex justify-center space-x-2 mt-8 border-t border-slate-700/60 pt-4" id="dots-container">
+                <!-- Injetados via JS -->
+            </div>
+        </main>
+
+        <!-- SEÇÃO EXPANSÍVEL: LISTA DE COMPRAS (Estilo Accordion Inteligente) -->
+        <section class="max-w-2xl mx-auto w-full mb-8">
+            <div class="bg-slate-800 rounded-2xl border border-slate-700/50 overflow-hidden shadow-xl">
+                <button onclick="toggleListaCompras()" class="w-full p-5 flex items-center justify-between text-left font-bold text-slate-200 hover:bg-slate-700/40 transition-colors duration-200">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xl text-green-400"><i class="fa-solid fa-basket-shopping"></i></span>
+                        <div>
+                            <span class="block text-base">Lista de Compras Semanal</span>
+                            <span class="block text-xs text-slate-400 font-normal">Quantidades calculadas por pessoa</span>
+                        </div>
+                    </div>
+                    <i id="seta-lista" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                </button>
+                
+                <div id="conteudo-lista" class="hidden border-t border-slate-700/50 bg-slate-800/50 p-6 max-h-[400px] overflow-y-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-bold text-red-400 mb-2 text-sm uppercase tracking-wider"><i class="fa-solid fa-drumstick-bite mr-1"></i> Açougue & Peixaria</h3>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-none pl-1">
+                                <li>• Filé de Peixe: 200g</li>
+                                <li>• Iscas de Carne Bovina: 200g</li>
+                                <li>• Carne Moída: 200g</li>
+                                <li>• Frango (Coxa/Sobrecoxa): 2 un.</li>
+                                <li>• Peito de Frango (Filés): 400g</li>
+                                <li>• Ovos: 1 cartela</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-green-400 mb-2 text-sm uppercase tracking-wider"><i class="fa-solid fa-carrot mr-1"></i> Hortifrúti</h3>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-none pl-1">
+                                <li>• Batatas: 3 un. Inglesa / 2 un. Doce</li>
+                                <li>• Mandioca/Mandioquinha: 300g</li>
+                                <li>• Cenoura: 3 un. / Brócolis: 1 maço un.</li>
+                                <li>• Couve, Espinafre e Alface: 1 maço cada</li>
+                                <li>• Tomates & Pepino: Variados</li>
+                                <li>• Frutas da semana: Mamão, Morango, Bananas, Melancia, Melão, Abacate, Maçãs, Limão</li>
+                            </ul>
+                        </div>
+                        <div class="sm:border-t sm:border-slate-700/50 sm:pt-4">
+                            <h3 class="font-bold text-blue-400 mb-2 text-sm uppercase tracking-wider"><i class="fa-solid fa-wheat-awn mr-1"></i> Mercearia</h3>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-none pl-1">
+                                <li>• Arroz Integral & Feijão: 500g cada</li>
+                                <li>• Macarrão Integral Fusilli: 1 pct</li>
+                                <li>• Atum em Conserva: 1 lata</li>
+                                <li>• Milho e Ervilha: 1 lata cada</li>
+                                <li>• Pão Integral & Tapioca: 1 pct un.</li>
+                                <li>• Aveia, Granola, Chia & Castanhas</li>
+                            </ul>
+                        </div>
+                        <div class="sm:border-t sm:border-slate-700/50 sm:pt-4">
+                            <h3 class="font-bold text-purple-400 mb-2 text-sm uppercase tracking-wider"><i class="fa-solid fa-cheese mr-1"></i> Laticínios</h3>
+                            <ul class="text-xs text-slate-300 space-y-1.5 list-none pl-1">
+                                <li>• Iogurte Natural: 4 a 5 potes</li>
+                                <li>• Leite Desnatado: 1 Litro</li>
+                                <li>• Queijo Minas Frescal: 1 peça peq.</li>
+                                <li>• Queijo Cottage ou Ricota: 1 pote</li>
+                                <li>• Queijo Parmesão & Água de Coco</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé explicativo -->
+        <footer class="text-center text-xs text-slate-500 border-t border-slate-800 pt-4">
+            <p><i class="fa-solid fa-droplet text-blue-400 mr-1"></i> <strong>Meta diária:</strong> Lembre-se de consumir entre 2 e 3 litros de água.</p>
+        </footer>
+    </div>
+
+    <!-- SCRIPT DE INTELIGÊNCIA DO CARDÁPIO -->
+    <script>
+        // Estrutura de dados contendo as informações completas do menu revisado
+        const cardapio = [
+            {
+                dia: "Domingo",
+                titulo: "Almoço de Peixe Especial",
+                cor: "amber",
+                img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80",
+                almoço: "Filé de peixe, batata inglesa rústica, cenoura, ervilha, milho e molho de iogurte com ervas.",
+                manha: "Ovos mexidos na manteiga, 1 fatia de mamão com sementes de chia e café preto.",
+                tarde: "Iogurte natural batido com morangos e um punhado de castanhas do pará."
+            },
+            {
+                dia: "Segunda-feira",
+                titulo: "O Clássico Caseiro Completo",
+                cor: "green",
+                img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
+                almoço: "Iscas de carne bovina acebolada, arroz integral, feijão carioca, couve refogada e cenoura crua.",
+                manha: "Tapioca fina com queijo branco grelhado e uma xícara de café com leite desnatado.",
+                tarde: "1 banana amassada com 1 colher de sopa de aveia em flocos e canela em pó."
+            },
+            {
+                dia: "Terça-feira",
+                titulo: "Prato Proteico de Transição",
+                cor: "orange",
+                img: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80",
+                almoço: "Coxa/sobrecoxa de frango assada, ovos cozidos, batata-doce, brócolis no vapor, cenoura e milho.",
+                manha: "Vitamina de leite desnatado batido com 1/2 abacate e raspas de limão.",
+                tarde: "2 ovos cozidos com uma pitada de sal e pimenta + 1 fatia de melancia."
+            },
+            {
+                dia: "Quarta-feira",
+                titulo: "Confort Food Nutritiva",
+                cor: "blue",
+                img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80",
+                almoço: "Carne moída refogada, arroz integral, feijão, alface picada, cubos de tomate e purê leve opcional.",
+                manha: "1 fatia de pão integral tostado com fio de azeite, ovos mexidos e chá de hortelã.",
+                tarde: "Uma porção de melão em cubos acompanhada de um punhado de amêndoas."
+            },
+            {
+                dia: "Quinta-feira",
+                titulo: "Praticidade Máxima e Fibra",
+                cor: "purple",
+                img: "https://images.unsplash.com/photo-1546549032-9571cd6b27df?auto=format&fit=crop&w=600&q=80",
+                almoço: "Salada fria de macarrão integral fusilli, atum em conserva, milho, tomate-cereja e brócolis miúdo.",
+                manha: "Iogurte desnatado misturado com uma colher de granola sem açúcar e fatias de morango.",
+                tarde: "Crepioca simples (1 ovo + 1 colher de goma de tapioca) recheada com queijo cottage."
+            },
+            {
+                dia: "Sexta-feira",
+                titulo: "Frango Grelhado e Raízes",
+                cor: "red",
+                img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+                almoço: "Peito de frango grelhado, purê de mandioca ou mandioquinha, cenoura e chuchu em cubos, alface crespa.",
+                manha: "Omelete de dois ovos com espinafre fresco picado e uma xícara de café preto puro.",
+                tarde: "1 maçã cortada em fatias finas salpicada com canela e um copo de água de coco."
+            },
+            {
+                dia: "Sábado",
+                titulo: "Jantar Leve Caesar Especial",
+                cor: "slate",
+                img: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=600&q=80",
+                almoço: "Tiras de peito de frango grelhado, alface-americana, croutons integrais, parmesão ralado e molho leve de iogurte com mostarda.",
+                manha: "Panqueca de banana amassada com 1 ovo e aveia feita na frigideira, acompanhada de café.",
+                tarde: "Palitinhos de cenoura e pepino para molhar no homus (pasta de grão-de-bico) ou coalhada."
+            }
+        ];
+
+        // Mapeamento de cores estáticas para o Tailwind
+        const corMap = {
+            amber: { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/30", badge: "bg-amber-400 text-slate-900" },
+            green: { bg: "bg-green-500/10", text: "text-green-400", border: "border-green-500/30", badge: "bg-green-400 text-slate-900" },
+            orange: { bg: "bg-orange-500/10", text: "text-orange-400", border: "border-orange-500/30", badge: "bg-orange-400 text-slate-900" },
+            blue: { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/30", badge: "bg-blue-400 text-slate-900" },
+            purple: { bg: "bg-purple-500/10", text: "text-purple-400", border: "border-purple-500/30", badge: "bg-purple-400 text-slate-900" },
+            red: { bg: "bg-red-500/10", text: "text-red-400", border: "border-red-500/30", badge: "bg-red-400 text-slate-900" },
+            slate: { bg: "bg-slate-400/10", text: "text-slate-300", border: "border-slate-500/30", badge: "bg-slate-300 text-slate-900" }
+        };
+
+        // Captura o dia numérico real do sistema (0 = Domingo, 1 = Segunda, ..., 6 = Sábado)
+        let diaAtualIndex = new Date().getDay();
+
+        // Renderiza o card na tela baseado no index ativo
+        function renderizarCard(index) {
+            const container = document.getElementById('card-container');
+            const dados = cardapio[index];
+            const design = corMap[dados.cor];
+
+            // Efeito visual de recarga simples resetando a animação
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // Força reflow elástico
+            container.classList.add('fade-in');
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row items-center gap-8">
+                    <!-- Coluna de Imagem Redonda Principal -->
+                    <div class="w-full md:w-2/5 flex flex-col items-center">
+                        <div class="relative group">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                            <img src="${dados.img}" alt="${dados.titulo}" class="relative w-48 h-48 md:w-60 md:h-60 object-cover rounded-full border-4 border-slate-700 shadow-2xl">
+                        </div>
+                        <span class="mt-4 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest ${design.badge}">
+                            ${dados.dia}
+                        </span>
+                    </div>
+
+                    <!-- Coluna dos Detalhes Nutricionais -->
+                    <div class="w-full md:w-3/5 space-y-5">
+                        <div>
+                            <h2 class="text-2xl font-black text-white tracking-tight">${dados.titulo}</h2>
+                        </div>
+
+                        <!-- Almoço / Jantar -->
+                        <div class="p-4 rounded-xl border ${design.border} ${design.bg}">
+                            <h3 class="text-sm font-bold uppercase tracking-wider mb-1 ${design.text}">
+                                <i class="fa-solid fa-utensils mr-1.5"></i> Refeição Principal
+                            </h3>
+                            <p class="text-sm text-slate-200 leading-relaxed">${dados.almoço}</p>
+                        </div>
+
+                        <!-- Cafés Intermediários -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-3.5 bg-slate-700/40 rounded-xl border border-slate-600/30">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+                                    <i class="fa-solid fa-mug-saucer text-green-400 mr-1.5"></i> Café da Manhã
+                                </h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">${dados.manha}</p>
+                            </div>
+                            <div class="p-3.5 bg-slate-700/40 rounded-xl border border-slate-600/30">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+                                    <i class="fa-solid fa-apple-whole text-amber-400 mr-1.5"></i> Café da Tarde
+                                </h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">${dados.tarde}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            atualizarDots(index);
+        }
+
+        // Move os dias para a esquerda ou direita respeitando as bordas do array
+        function mudarDia(direcao) {
+            diaAtualIndex += direcao;
+            if (diaAtualIndex > 6) diaAtualIndex = 0;
+            if (diaAtualIndex < 0) diaAtualIndex = 6;
+            renderizarCard(diaAtualIndex);
+        }
+
+        // Constrói e atualiza os indicadores em formato de bolinha abaixo do card
+        function construirDots() {
+            const container = document.getElementById('dots-container');
+            container.innerHTML = cardapio.map((item, i) => `
+                <button onclick="irParaDia(${i})" class="h-2 rounded-full transition-all duration-300" id="dot-${i}" aria-label="Ir para ${item.dia}"></button>
+            `).join('');
+        }
+
+        function atualizarDots(indexAtivo) {
+            cardapio.forEach((_, i) => {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i === indexAtivo) {
+                    dot.className = "h-2 w-6 bg-green-400 rounded-full transition-all duration-300";
+                } else {
+                    dot.className = "h-2 w-2 bg-slate-600 hover:bg-slate-500 rounded-full transition-all duration-300";
+                }
+            });
+        }
+
+        function irParaDia(index) {
+            diaAtualIndex = index;
+            renderizarCard(diaAtualIndex);
+        }
+
+        // Controla o recolhimento e abertura da lista de compras (Accordion)
+        function toggleListaCompras() {
+            const conteudo = document.getElementById('conteudo-lista');
+            const seta = document.getElementById('seta-lista');
+            
+            if (conteudo.classList.contains('hidden')) {
+                conteudo.classList.remove('hidden');
+                seta.classList.add('rotate-180');
+            } else {
+                conteudo.classList.add('hidden');
+                seta.classList.remove('rotate-180');
+            }
+        }
+
+        // Inicialização automática ao carregar a página
+        construirDots();
+        renderizarCard(diaAtualIndex);
+    </script>
+</body>
+</html>
